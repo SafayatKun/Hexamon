@@ -85,3 +85,16 @@ def evolutions_of(dex_id: int, region: str) -> list[Evolution]:
 
 def ready_evolutions(pokemon: dict, region: str) -> list[Evolution]:
     return [evolution for evolution in evolutions_of(pokemon["dex_id"], region) if pokemon["level"] >= evolution.level]
+
+
+def branches_of(dex_id: int) -> list[int]:
+    """Every evolution a species can take, whatever the region."""
+    return _targets_of(dex_id)
+
+
+def ready_branch(pokemon: dict, target: int) -> Evolution | None:
+    dex_id = pokemon["dex_id"]
+    if target not in _targets_of(dex_id):
+        return None
+    level = _required_level(dex_id, target)
+    return Evolution(target, level) if pokemon["level"] >= level else None

@@ -36,16 +36,20 @@ def wild_name(encounter: dict) -> str:
 
 def fled_text(encounter: dict) -> str:
     if encounter.get("expert"):
-        return text("hunt.expert_left")
+        return text(expert_key(encounter, "left"))
     return text("hunt.fled", name=wild_name(encounter))
 
 
 def all_fainted_text(encounter: dict) -> str:
-    return text("hunt.expert_won" if encounter.get("expert") else "hunt.all_fainted")
+    return text(expert_key(encounter, "won") if encounter.get("expert") else "hunt.all_fainted")
+
+
+def expert_key(encounter: dict, name: str) -> str:
+    return f"hunt.{'santa' if encounter.get('santa') else 'expert'}_{name}"
 
 
 def expert_fainted_text(encounter: dict, follow_up: str) -> str:
-    return "\n".join([text("hunt.expert_fainted", name=wild_name(encounter)), follow_up])
+    return "\n".join([text(expert_key(encounter, "fainted"), name=wild_name(encounter)), follow_up])
 
 
 def held_stone_text(name: str, stone: str) -> str:
@@ -88,10 +92,17 @@ def safari_prompt_text(balls: int) -> str:
     return text("safari.prompt", balls=balls)
 
 
+def _opponent_label(encounter: dict) -> str:
+    if encounter.get("santa"):
+        return "battle.santa_label"
+    return "battle.expert_label" if encounter.get("expert") else "battle.wild_label"
+
+
 def appeared_text(encounter: dict, caught_before: bool) -> str:
     wild = encounter["wild"]
     marker = text("hunt.caught_marker") if caught_before else ""
-    return text("hunt.appeared", name=wild_name(encounter), level=wild["level"], marker=marker)
+    appeared = text("hunt.appeared", name=wild_name(encounter), level=wild["level"], marker=marker)
+    return f"{appeared}\n{text('christmas.swarm_marker')}" if wild.get("swarm") else appeared
 
 
 def types_text(pokemon: dict) -> str:
@@ -131,7 +142,7 @@ def battle_text(
 
     screen = text(
         "battle.screen",
-        opponent=text("battle.expert_label" if encounter.get("expert") else "battle.wild_label"),
+        opponent=text(_opponent_label(encounter)),
         wild_name=wild_name(encounter),
         wild_types=types_text(wild),
         wild_level=wild["level"],

@@ -11,6 +11,8 @@ class Inventory:
     items: list[tuple[str, int]]
     key_stone: bool
     mega_stones: list[str]
+    z_ring: bool
+    z_crystals: list[str]
     tms: list[tuple[int, int]]
     eggs: int
 
@@ -25,6 +27,8 @@ async def inventory_of(stores: Stores, trainer_id: int) -> Inventory | None:
         items=rules.owned(rules.ITEM_ORDER, trainer.get("items", {})),
         key_stone=trainer.get("key_stone", False),
         mega_stones=rules.sorted_stones(trainer.get("mega_stones", [])),
+        z_ring=trainer.get("z_ring", False),
+        z_crystals=sorted(trainer.get("z_crystals", [])),
         tms=rules.owned_tms(trainer.get("tms", {})),
         eggs=len(trainer.get("eggs", [])),
     )

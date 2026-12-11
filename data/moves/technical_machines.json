@@ -805,5 +805,10 @@
     "name": "solar-blade",
     "price": 6500,
     "any_method": true
+  },
+  "196": {
+    "id": 507,
+    "name": "sky-drop",
+    "price": 3000
   }
 }

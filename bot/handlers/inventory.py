@@ -12,10 +12,12 @@ from bot.ui import inventory_view
 from bot.ui.keyboards import (
     INVENTORY_KEY_ITEMS,
     INVENTORY_TMS,
+    INVENTORY_Z_CRYSTALS,
     InventoryPage,
     inventory_key_items_keyboard,
     inventory_main_keyboard,
     inventory_tms_keyboard,
+    inventory_z_crystals_keyboard,
 )
 from bot.ui.texts import text
 
@@ -46,6 +48,9 @@ async def page_pressed(callback: CallbackQuery, callback_data: InventoryPage, st
     if callback_data.page == INVENTORY_KEY_ITEMS:
         body = inventory_view.key_items_text(inventory)
         markup = inventory_key_items_keyboard(trainer_id)
+    elif callback_data.page == INVENTORY_Z_CRYSTALS:
+        body = inventory_view.z_crystals_text(inventory)
+        markup = inventory_z_crystals_keyboard(trainer_id)
     elif callback_data.page == INVENTORY_TMS:
         pages = rules.tm_pages(len(inventory.tms))
         number = clamp_page(callback_data.number, pages)

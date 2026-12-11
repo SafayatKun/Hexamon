@@ -27,6 +27,10 @@ pokedexall - view all your pokedex entries
 minigames - play mini games
 song - play the pokemon song
 events - view active events
+christmas - play the Christmas event
+christmasinfo - about the Christmas event
+use - open a Snowball
+wish - choose an evolution with a Wish Gift
 lottery - play the daily lottery
 lotteryinfo - see how the lottery works
 lastlottery - see last night's winning numbers

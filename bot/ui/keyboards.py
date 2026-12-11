@@ -51,6 +51,7 @@ TRADE_SCREEN = "tr"
 INVENTORY_MAIN = "main"
 INVENTORY_KEY_ITEMS = "key"
 INVENTORY_TMS = "tms"
+INVENTORY_Z_CRYSTALS = "z"
 STORE_ITEMS = "items"
 STORE_BALLS = "balls"
 STORE_TMS = "tms"
@@ -983,6 +984,7 @@ def _inventory_switch_row(owner_id: int, current: str) -> list[InlineKeyboardBut
         for page, label_key in (
             (INVENTORY_MAIN, "inventory.balls_button"),
             (INVENTORY_KEY_ITEMS, "inventory.key_items_button"),
+            (INVENTORY_Z_CRYSTALS, "inventory.z_crystals_button"),
             (INVENTORY_TMS, "inventory.tms_button"),
         )
         if page != current
@@ -995,6 +997,10 @@ def inventory_main_keyboard(owner_id: int) -> InlineKeyboardMarkup:
 
 def inventory_key_items_keyboard(owner_id: int) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[_inventory_switch_row(owner_id, INVENTORY_KEY_ITEMS)])
+
+
+def inventory_z_crystals_keyboard(owner_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[_inventory_switch_row(owner_id, INVENTORY_Z_CRYSTALS)])
 
 
 def inventory_tms_keyboard(owner_id: int, page: int, pages: int) -> InlineKeyboardMarkup:

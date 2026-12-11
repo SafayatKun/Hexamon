@@ -1,10 +1,11 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
-from bot.game import battle, catching, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, safari
+from bot.game import battle, catching, christmas, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, safari
 from bot.game.display import DisplayChoice, choice_of
 from bot.game.teams import TEAM_SIZE
 from bot.services import battle_forms
+from bot.services import christmas as christmas_events
 from bot.services.settling import RewardGain, queued_rewards, settle_pending
 from bot.storage.pokemon import as_document, new_id
 from bot.storage.stores import Stores
@@ -89,6 +90,7 @@ class TurnOutcome:
     gains: list[RewardGain] = field(default_factory=list)
     next_state: BattleState | None = None
     money_limited: bool = False
+    gift_box: bool = False
 
     @property
     def wild_fainted(self) -> bool:
@@ -205,8 +207,10 @@ async def _find_stone(stores: Stores, trainer_id: int, stone: str) -> HuntResult
     return HuntResult(FOUND, found_stone=stone) if granted else await _busy_result(stores, trainer_id)
 
 
-async def _start_expert_hunt(stores: Stores, trainer_id: int) -> HuntResult:
+async def _start_expert_hunt(stores: Stores, trainer_id: int, santa: bool = False) -> HuntResult:
     encounter = expert_trainers.new_encounter(new_id())
+    if santa:
+        encounter["santa"] = True
     started = await stores.trainers.start_expert_encounter(trainer_id, encounter, encounters.BATTLE_IDLE_SECONDS)
     return HuntResult(EXPERT_READY, encounter) if started else await _busy_result(stores, trainer_id)
 
@@ -294,7 +298,10 @@ async def start_hunt(stores: Stores, trainer_id: int) -> HuntResult:
         return await _find_stone(stores, trainer_id, found_stone)
     if expert_trainers.roll_found():
         return await _start_expert_hunt(stores, trainer_id)
-    wild = encounters.roll_wild(trainer["region"])
+    moment = christmas.now()
+    if christmas.roll_santa(trainer.get("christmas", {}), moment):
+        return await _start_expert_hunt(stores, trainer_id, santa=True)
+    wild = christmas.roll_swarm(moment) or encounters.roll_wild(trainer["region"])
     encounter = encounters.new_encounter(new_id(), wild, lead)
     started = await stores.trainers.start_encounter(trainer_id, encounter, encounters.BATTLE_IDLE_SECONDS)
     if not started:
@@ -319,7 +326,7 @@ async def begin_expert_battle(stores: Stores, trainer_id: int, encounter_id: str
     members = [found[member_id] for member_id in team_ids if member_id in found]
     if not members:
         return ExpertStart(EMPTY_TEAM)
-    rivals = expert_trainers.rival_team(members)
+    rivals = christmas.santa_team(members) if encounter.get("santa") else expert_trainers.rival_team(members)
     started = await stores.trainers.begin_expert_battle(
         trainer_id,
         encounter_id,
@@ -460,6 +467,8 @@ async def switch_pokemon(
 
 
 def _win_reward(encounter: dict) -> int:
+    if encounter.get("santa"):
+        return christmas.SANTA_WIN_REWARD
     if encounter.get("expert"):
         return expert_trainers.WIN_REWARD
     return 0 if encounter.get("ev_training") else experience.win_reward(encounter["wild"])
@@ -539,7 +548,8 @@ async def use_move(
         return None
     encounter["player_hp"], encounter["wild_hp"] = result.player_hp, result.wild_hp
     gains = await settle_pending(stores, trainer_id) if rewards else []
-    return TurnOutcome(state, result, paid, lost, gains, money_limited=reward > 0 and paid == 0)
+    gift_box = won and encounter.get("santa", False) and await christmas_events.award_santa_win(stores, trainer_id)
+    return TurnOutcome(state, result, paid, lost, gains, money_limited=reward > 0 and paid == 0, gift_box=gift_box)
 
 
 async def throw_ball(

@@ -300,7 +300,7 @@ async def _finish_turn(callback: CallbackQuery, callback_data: HuntAction, outco
     last_event = outcome.result.events[-1]
     if outcome.next_state:
         next_state = outcome.next_state
-        sent_out = text("hunt.expert_sent_out", name=battle_view.wild_name(next_state.encounter))
+        sent_out = text(battle_view.expert_key(state.encounter, "sent_out"), name=battle_view.wild_name(next_state.encounter))
         ending = battle_view.expert_fainted_text(state.encounter, sent_out)
         action = f"{battle_view.finishing_text(state, last_event)}\n\n{ending}"
         await _show_turn_end(
@@ -313,12 +313,14 @@ async def _finish_turn(callback: CallbackQuery, callback_data: HuntAction, outco
     if outcome.wild_fainted:
         finishing = battle_view.finishing_text(state, last_event)
         if state.encounter.get("expert"):
-            ending = battle_view.expert_fainted_text(state.encounter, text("hunt.expert_defeated"))
+            ending = battle_view.expert_fainted_text(state.encounter, text(battle_view.expert_key(state.encounter, "defeated")))
         else:
             ending = text("hunt.wild_fainted", name=battle_view.wild_name(state.encounter))
         rewards = [text("hunt.reward", amount=outcome.reward)] if outcome.reward else []
         if outcome.money_limited:
             rewards.append(text("hunt.battle_limit"))
+        if outcome.gift_box:
+            rewards.append(text("christmas.gift_box_won"))
         await _show_turn_end(callback.message, "\n\n".join([finishing, ending, *rewards]))
     elif outcome.player_fainted:
         body, markup = _fainted_ending(callback, callback_data, state, last_event, outcome.lost)
@@ -364,9 +366,10 @@ async def _show_found(message: Message, hunt: hunting.HuntResult) -> None:
         await message.answer(caption)
 
 
-async def _show_expert(message: Message, stores: Stores, trainer_id: int, encounter_id: str) -> None:
+async def _show_expert(message: Message, stores: Stores, trainer_id: int, encounter: dict) -> None:
+    encounter_id = encounter["id"]
     sent = await message.reply(
-        text("hunt.expert_challenge"),
+        text(battle_view.expert_key(encounter, "challenge")),
         reply_markup=expert_appeared_keyboard(trainer_id, encounter_id),
     )
     await _remember(stores, trainer_id, encounter_id, sent)
@@ -425,7 +428,7 @@ async def _do_hunt(message: Message, stores: Stores, trainer_id: int) -> None:
         return
 
     if hunt.status == hunting.EXPERT_READY:
-        await _show_expert(message, stores, trainer_id, hunt.encounter["id"])
+        await _show_expert(message, stores, trainer_id, hunt.encounter)
         return
 
     if hunt.status == hunting.SAFARI_READY:

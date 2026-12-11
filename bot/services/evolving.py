@@ -51,7 +51,13 @@ async def pokemon_of(stores: Stores, trainer_id: int, pokemon_id: str) -> dict |
     return await stores.pokemon.get(trainer_id, pokemon_id)
 
 
-async def evolve(stores: Stores, trainer_id: int, pokemon_id: str, dex_id: int) -> EvolveResult:
+async def evolve(
+    stores: Stores,
+    trainer_id: int,
+    pokemon_id: str,
+    dex_id: int,
+    target: int | None = None,
+) -> EvolveResult:
     trainer = await stores.trainers.get(trainer_id)
     if trainer is None:
         return EvolveResult(GONE)
@@ -59,7 +65,11 @@ async def evolve(stores: Stores, trainer_id: int, pokemon_id: str, dex_id: int) 
     pokemon = await stores.pokemon.get(trainer_id, pokemon_id)
     if pokemon is None or pokemon["dex_id"] != dex_id:
         return EvolveResult(GONE)
-    options = rules.ready_evolutions(pokemon, trainer["region"])
+    if target is None:
+        options = rules.ready_evolutions(pokemon, trainer["region"])
+    else:
+        branch = rules.ready_branch(pokemon, target)
+        options = [branch] if branch else []
     if not options:
         return EvolveResult(readiness(pokemon, trainer["region"]), pokemon)
 

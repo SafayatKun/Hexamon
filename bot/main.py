@@ -14,6 +14,7 @@ from bot.handlers import (
     candy,
     card,
     challenge,
+    christmas,
     collection,
     commands,
     eggs,
@@ -92,6 +93,7 @@ async def run() -> None:
     dispatcher.include_router(travel.router)
     dispatcher.include_router(guess.router)
     dispatcher.include_router(events.router)
+    dispatcher.include_router(christmas.router)
     dispatcher.include_router(song.router)
     dispatcher.include_router(commands.router)
     dispatcher.include_router(referrals.router)

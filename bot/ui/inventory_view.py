@@ -34,6 +34,14 @@ def key_items_text(inventory) -> str:
     return "\n\n".join(parts)
 
 
+def z_crystals_text(inventory) -> str:
+    state = text("inventory.equipped") if inventory.z_ring else text("inventory.not_equipped")
+    parts = [text("inventory.z_ring", state=state)]
+    if inventory.z_crystals:
+        parts.append("\n".join(inventory.z_crystals))
+    return "\n\n".join(parts)
+
+
 def stone_card(stone: str) -> str:
     pokemon, form = MEGA_STONE_NAMES[stone]
     key = "inventory.key_item_card" if stone in KEY_ITEMS else "inventory.mega_stone_card"

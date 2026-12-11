@@ -1,16 +1,18 @@
-from math import isqrt
-
-RANK_UNIT = 10000
+RANK_UNIT = 125_000
 MAX_RANK = 10
 NATIONAL_DEX_SIZE = 1025
 
 
 def exp_for_rank(rank: int) -> int:
-    return rank**2 * RANK_UNIT
+    """Rank 1 starts at RANK_UNIT and every later rank needs twice the points of the one before."""
+    return 0 if rank <= 0 else RANK_UNIT * 2 ** (rank - 1)
 
 
 def rank_of(exp_points: int) -> int:
-    return min(MAX_RANK, isqrt(exp_points // RANK_UNIT))
+    rank = 0
+    while rank < MAX_RANK and exp_points >= exp_for_rank(rank + 1):
+        rank += 1
+    return rank
 
 
 def to_next_rank(exp_points: int) -> int:
