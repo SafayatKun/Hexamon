@@ -34,6 +34,7 @@ from bot.game.challenges import (
 )
 from bot.game.display import OPTIONS as DISPLAY_OPTIONS
 from bot.game.form_changes import FormOption
+from bot.game.zmoves import ZOption
 from bot.game.inventory import stone_name
 from bot.game.lottery import HIGHEST_NUMBER, MULTIPLIER_FEE, NO_PICKS, encode_picks
 from bot.game.paging import PAGE_SIZE_OPTIONS, available_jumps
@@ -460,6 +461,7 @@ def battle_keyboard(
     moves: list[str],
     form_options: list[FormOption] | None = None,
     catchable: bool = True,
+    z_options: list[ZOption] | None = None,
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for index, name in enumerate(moves):
@@ -488,6 +490,17 @@ def battle_keyboard(
                 for option in form_options
             )
         )
+    z_buttons = [
+        InlineKeyboardButton(
+            text=text("battle.z_button", name=option.name),
+            callback_data=HuntAction(
+                owner_id=owner_id, encounter_id=encounter_id, action="zmove", value=str(option.slot)
+            ).pack(),
+        )
+        for option in z_options or []
+    ]
+    for start in range(0, len(z_buttons), 2):
+        builder.row(*z_buttons[start:start + 2])
     ball_label = "hunt.poke_ball_button" if catchable else "challenge.balls_button"
     builder.row(
         _hunt_button(ball_label, owner_id, encounter_id, "balls"),

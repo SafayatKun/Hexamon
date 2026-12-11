@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from bot.game import encounters, expert_trainers
+from bot.game import encounters, expert_trainers, zmoves
 from bot.game import gyms as rules
 from bot.storage.pokemon import new_id
 from bot.storage.stores import Stores
@@ -123,6 +123,7 @@ async def record_win(stores: Stores, trainer_id: int, encounter: dict) -> str | 
     if gym is None:
         return None
     if encounter["gym"]["leader"]:
-        return BADGE_EARNED if await stores.gyms.earn_badge(trainer_id, gym.key) else None
+        earned = await stores.gyms.earn_badge(trainer_id, gym.key, zmoves.type_crystal(gym.type))
+        return BADGE_EARNED if earned else None
     beaten = await stores.gyms.beat_trainer(trainer_id, gym.key, encounter["gym"]["stage"])
     return TRAINER_BEATEN if beaten else None

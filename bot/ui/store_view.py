@@ -17,8 +17,8 @@ from bot.ui.texts import text
 
 
 def _label(good: rules.Good, amount: int) -> str:
-    if good.key == rules.KEY_STONE:
-        return text("shop.key_stone_label")
+    if good.key in rules.KEY_PURCHASES:
+        return text(f"shop.{good.key}_label")
     group = "balls" if good.is_ball else "items"
     return text(f"inventory.{group}.{good.key}.{'one' if amount == 1 else 'many'}")
 
@@ -88,7 +88,7 @@ def _page(body: str) -> str:
 
 
 def key_items_text() -> str:
-    return text("shop.key_items_info", key_stone=rules.price_of(rules.KEY_STONE))
+    return text("shop.key_items_info", key_stone=rules.price_of(rules.KEY_STONE), z_ring=rules.price_of(rules.Z_RING))
 
 
 def items_text() -> str:
@@ -100,6 +100,7 @@ def items_text() -> str:
             berry=rules.price_of("berry"),
             rare_candy=rules.price_of("rare_candy"),
             key_stone=rules.price_of("key_stone"),
+            z_ring=rules.price_of("z_ring"),
         )
     )
 

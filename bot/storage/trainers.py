@@ -653,15 +653,15 @@ class TrainerStore:
         )
         return result.modified_count == 1
 
-    async def buy_key_stone(self, trainer_id: int, cost: int) -> bool:
+    async def buy_key_item(self, trainer_id: int, field: str, cost: int) -> bool:
         result = await self._trainers.update_one(
-            {"_id": trainer_id, "money": {"$gte": cost}, "key_stone": {"$ne": True}},
-            {"$inc": {"money": -cost}, "$set": {"key_stone": True}},
+            {"_id": trainer_id, "money": {"$gte": cost}, field: {"$ne": True}},
+            {"$inc": {"money": -cost}, "$set": {field: True}},
         )
         return result.modified_count == 1
 
-    async def has_key_stone(self, trainer_id: int) -> bool:
-        return await self._trainers.count_documents({"_id": trainer_id, "key_stone": True}, limit=1) == 1
+    async def has_key_item(self, trainer_id: int, field: str) -> bool:
+        return await self._trainers.count_documents({"_id": trainer_id, field: True}, limit=1) == 1
 
     async def buy_tm(self, trainer_id: int, tm: str, price: int, purchase: str, purchases_kept: int) -> bool:
         result = await self._trainers.update_one(
@@ -1197,6 +1197,21 @@ class TrainerStore:
         )
         return trainer is not None
 
+    async def use_z_power(self, trainer_id: int, encounter_id: str, turn: int) -> bool:
+        result = await self._trainers.update_one(
+            {
+                "_id": trainer_id,
+                "encounter.id": encounter_id,
+                "encounter.state": "battling",
+                "encounter.turn": turn,
+                "encounter.forms": {"$exists": False},
+                "encounter.z_used": {"$exists": False},
+                "z_ring": True,
+            },
+            {"$set": {"encounter.z_used": True, "encounter.updated_at": _now()}},
+        )
+        return result.modified_count == 1
+
     async def change_battle_form(self, trainer_id: int, encounter_id: str, pokemon_id: str, form_id: int) -> bool:
         result = await self._trainers.update_one(
             {
@@ -1205,6 +1220,7 @@ class TrainerStore:
                 "encounter.state": "battling",
                 "encounter.player_id": pokemon_id,
                 "encounter.forms": {"$exists": False},
+                "encounter.z_used": {"$exists": False},
             },
             {
                 "$set": {
@@ -1273,6 +1289,7 @@ class TrainerStore:
         event_day: str | None = None,
         event_reward: int = 0,
         held_stone: str | None = None,
+        held_crystal: str | None = None,
         drop_field: str | None = None,
         drop_amount: int = 0,
         leave_safari: bool = False,
@@ -1296,6 +1313,8 @@ class TrainerStore:
             update["$addToSet"] = {"caught_dex": caught_document["dex_id"]}
             if held_stone is not None:
                 update["$addToSet"]["mega_stones"] = held_stone
+            if held_crystal is not None:
+                update["$addToSet"]["z_crystals"] = held_crystal
         if rewards:
             update.setdefault("$push", {})["pending_rewards"] = {"$each": rewards}
             update["$inc"]["exp_points"] = _earned_exp(rewards)

@@ -3,7 +3,7 @@ from html import escape
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from bot.game import creatures, pokedex
+from bot.game import creatures, pokedex, zmoves
 from bot.game import gyms as rules
 from bot.ui.texts import text
 
@@ -77,6 +77,7 @@ def gym_text(view, gym: rules.Gym) -> str:
         badge=gym.badge,
         cap=gym.level_cap,
         reward=rules.reward_for(gym, True),
+        crystal=zmoves.type_crystal(gym.type),
         status=status,
     )
 
@@ -100,5 +101,5 @@ def result_text(encounter: dict, result: str) -> str:
     details = encounter["gym"]
     gym = rules.gym_at(details["region"], details["number"])
     if result == "badge":
-        return text("gyms.badge_earned", badge=escape(gym.badge), leader=escape(gym.leader))
+        return text("gyms.badge_earned", badge=escape(gym.badge), leader=escape(gym.leader), crystal=zmoves.type_crystal(gym.type))
     return text("gyms.trainer_beaten", opponent=escape(details["opponent"]), next=rules.opponent_name(gym, details["stage"] + 1))

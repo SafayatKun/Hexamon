@@ -3,7 +3,7 @@ from datetime import date
 from random import Random
 
 from bot.data import catalog
-from bot.game import pokedex
+from bot.game import pokedex, travel
 
 WEEKLY_TM_COUNT = 5
 TM_PRICE_PER_POWER = 7
@@ -12,6 +12,9 @@ STRONG_TM_CHANCE = 0.05
 SELL_DIVISOR = 2
 MAX_TRADE_AMOUNT = 100000
 KEY_STONE = "key_stone"
+Z_RING = "z_ring"
+KEY_PURCHASES = (KEY_STONE, Z_RING)
+Z_RING_REGION = "alola"
 
 
 @dataclass(frozen=True)
@@ -45,12 +48,19 @@ GOODS = (
     _item("berry", "berries"),
     _item("rare_candy", "candy", "candies", "rarecandy", "rarecandies"),
     Good(KEY_STONE, KEY_STONE, KEY_STONE, ("keystone",)),
+    Good(Z_RING, Z_RING, Z_RING, ("zring",)),
 )
 _GOODS_BY_NAME = {name: good for good in GOODS for name in good.names}
 
 
 def price_of(item: str) -> int:
     return catalog.load("item_prices")[item]
+
+
+def can_buy(good: Good, exp_points: int) -> bool:
+    if good.key != Z_RING:
+        return True
+    return Z_RING_REGION in map(travel.region_key, travel.unlocked_regions(exp_points))
 
 
 def sell_price_of(good: Good) -> int:
@@ -65,7 +75,7 @@ def parse_order(args: str | None) -> tuple[Good, int] | None:
     good = _GOODS_BY_NAME.get("".join(name_words).replace("-", "").replace("_", ""))
     if good is None or not 1 <= amount <= MAX_TRADE_AMOUNT:
         return None
-    if not has_amount and good.key != KEY_STONE:
+    if not has_amount and good.key not in KEY_PURCHASES:
         return None
     return good, amount
 

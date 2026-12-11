@@ -144,6 +144,10 @@
     "expert_label": "Expert trainer's",
     "santa_label": "Santa's",
     "gym_label": "{trainer}'s",
+    "z_button": "⭕ {name}",
+    "z_power": "⭕ {name} is surrounded by Z-Power!",
+    "z_unavailable": "You can't use a Z-Move right now. Only one Mega Evolution or Z-Move is allowed per battle.",
+    "held_crystal": "{name} was holding a <b>{crystal}</b>! It has been added to your Z-Crystals.",
     "screen": "{opponent} <b>{wild_name}</b> [{wild_types}]\nLv. {wild_level} • <code>HP</code> <b>{wild_hp}/{wild_max_hp}</b>\n<code>{wild_bar}</code>\n\nCurrent turn: <a href=\"tg://user?id={trainer_id}\">{trainer_name}</a>\n<b>{player_name}</b> [{player_types}]\nLv. {player_level} • <code>HP</code> <b>{player_hp}/{player_max_hp}</b>\n<code>{player_bar}</code>\n\n{moves}",
     "move": "<b>{name}</b> [{type}]\n<i>Power:</i> <code>{power}</code>, <i>Accuracy:</i> <code>{accuracy}</code>",
     "type_separator": " / ",
@@ -596,13 +600,13 @@
   },
   "shop": {
     "header": "🏪 <u><b>Poké Store</b></u> 🏪",
-    "items": "<b>Items\n——————————————</b>\n\n💉 <b>Boost</b> - {boost} 💵\n💊 <b>Vitamin</b> - {vitamin} 💵\n🍇 <b>Berry</b> - {berry} 💵\n🍬 <b>Rare Candy</b> - {rare_candy} 💵\n\n🧿 <b>Key Stone</b> - {key_stone} 💵\n\n/buy or /sell the items above\nFor info on these Items: /items",
+    "items": "<b>Items\n——————————————</b>\n\n💉 <b>Boost</b> - {boost} 💵\n💊 <b>Vitamin</b> - {vitamin} 💵\n🍇 <b>Berry</b> - {berry} 💵\n🍬 <b>Rare Candy</b> - {rare_candy} 💵\n\n🧿 <b>Key Stone</b> - {key_stone} 💵\n⭕ <b>Z-Ring</b> - {z_ring} 💵 (Alola unlocked)\n\n/buy or /sell the items above\nFor info on these Items: /items",
     "balls": "<b>Poké Balls\n——————————————</b>\n<b>Regular Ball</b> - {regular} 💵\n<b>Great Ball</b> - {great} 💵\n<b>Ultra Ball</b> - {ultra} 💵\n<b>Repeat Ball</b> - {repeat} 💵\n<b>Nest Ball</b> - {nest} 💵\n\n/buy or /sell the items above\nFor info on Poké Balls: /pokeballs",
     "tms": "<b>Technical Machines (TMs) 💿</b>\n\n{tms}",
     "tms_sold_out": "You bought every TM in your store this week. New TMs arrive on Monday.",
     "tm": "/TM{number:02d}  -  <b>{price}</b> 💵\n<b>{name}</b> [{type} {symbol}]\nPower: {power}, Accuracy: {accuracy} ({category})",
     "bad_format": "Format: /{command} &lt;item&gt; &lt;amount&gt;\n\n/{command}info for a list of accepted arguments for the 'item' parameter",
-    "buy_info": "Accepted arguments for the &lt;item&gt; parameter of the /buy command are shown below\n\n<u><b>Poke Balls:</b></u>\n<code>regular</code>\n<code>great</code>\n<code>ultra</code>\n<code>repeat</code>\n<code>nest</code>\n\n<u><b>Other Items:</b></u>\n<code>boost</code>\n<code>vitamin</code>\n<code>berry</code>\n<code>candy</code>\n<code>key stone</code>\n\nExample usages:\n/buy regular 5\n/buy ultra 10\n/buy candy 3\n/buy vitamin 12\n/buy key stone",
+    "buy_info": "Accepted arguments for the &lt;item&gt; parameter of the /buy command are shown below\n\n<u><b>Poke Balls:</b></u>\n<code>regular</code>\n<code>great</code>\n<code>ultra</code>\n<code>repeat</code>\n<code>nest</code>\n\n<u><b>Other Items:</b></u>\n<code>boost</code>\n<code>vitamin</code>\n<code>berry</code>\n<code>candy</code>\n<code>key stone</code>\n<code>z ring</code>\n\nExample usages:\n/buy regular 5\n/buy ultra 10\n/buy candy 3\n/buy vitamin 12\n/buy key stone\n/buy z ring",
     "sell_info": "Accepted arguments for the &lt;item&gt; parameter of the /sell command are shown below\n\n<u><b>Poke Balls:</b></u>\n<code>regular</code>\n<code>great</code>\n<code>ultra</code>\n<code>repeat</code>\n<code>nest</code>\n\n<u><b>Other Items:</b></u>\n<code>boost</code>\n<code>vitamin</code>\n<code>berry</code>\n<code>candy</code>\n\n<u><b>Key Items:</b></u>\n<code>ite</code> (pick from your Key Items)\nor the Key Item's name, e.g. <code>pinsirite</code>\nEvery Key Item sells for 5000 💵\n\nExample usages:\n/sell regular 5\n/sell ultra 10\n/sell candy 3\n/sell vitamin 12\n/sell ite\n/sell pinsirite",
     "purchased": "You purchased {amount} {label}\n\nTotal spent: {total} 💵",
     "sold": "You sold {amount} {label}\n\nTotal gained: {total} 💵",
@@ -611,6 +615,10 @@
     "key_stone_owned": "You already have a Key Stone.",
     "key_stone_single": "You can only buy one Key Stone.",
     "key_stone_no_sell": "The Key Stone cannot be sold once bought.",
+    "z_ring_owned": "You already have a Z-Ring.",
+    "z_ring_single": "You can only buy one Z-Ring.",
+    "z_ring_no_sell": "The Z-Ring cannot be sold once bought.",
+    "z_ring_locked": "The Z-Ring is only sold to trainers who can travel to Alola. Raise your rank first (/mystats).",
     "key_item_pick": "Choose which Key Item to sell\nEvery Key Item sells for {price} 💵",
     "key_item_page": "Page {page}/{pages}",
     "key_item_confirm": "Are you sure you want to sell <b>{stone}</b> for {price} 💵?\n\nThis can't be undone.",
@@ -625,10 +633,11 @@
     "back_button": "Back",
     "cancel_button": "Cancel",
     "key_stone_label": "Key Stone 🧿",
+    "z_ring_label": "Z-Ring ⭕",
     "items_button": "Items",
     "balls_button": "Poke Balls",
     "tms_button": "TMs",
-    "key_items_info": "<b>Key Items</b>\nMega Stones are Key Items. Find them through /hunt (wild Pokémon can also hold them). See yours in /myinventory.\n\n<b>Mega Evolution 🧿</b>\n‣ Needs the Key Stone (/pokestore, {key_stone} 💵), and the Mega Stone of your Pokémon\n‣ Click the Mega option in battle",
+    "key_items_info": "<b>Key Items</b>\nMega Stones are Key Items. Find them through /hunt (wild Pokémon can also hold them). See yours in /myinventory.\n\n<b>Mega Evolution 🧿</b>\n‣ Needs the Key Stone (/pokestore, {key_stone} 💵), and the Mega Stone of your Pokémon\n‣ Click the Mega option in battle\n\n<b>Z-Moves ⭕</b>\n‣ Need the Z-Ring (/pokestore, {z_ring} 💵, Alola unlocked) and a Z-Crystal\n‣ Type crystals (like Firium Z) come from beating gym leaders (/gyms); some Pokémon hold their own exclusive crystal when caught\n‣ A Z-Move never misses. You get one Mega Evolution or one Z-Move per battle",
     "items_info": "‣ <b>Boost</b> 💉\nEffect: Increase a Pokémon's IVs by 1 (max 1 use per stat)\nHow to use: /boost\n‣ <b>Vitamin</b> 💊\nEffect: Increase a Pokémon's EVs by 10\nHow to use: /vitamin\n‣ <b>Berry</b> 🍇\nEffect: Decrease a Pokémon's EVs by 10\nHow to use: /berry\n‣ <b>Rare Candy</b> 🍬\nEffect: Increase a Pokémon's level by 1\nHow to use: /candy\n‣ <b>Key Stone</b> 🧿\nEffect: Allows you to use Key Items to transform a Pokémon during battle (max 1 transformation per battle)\nHow to use: An option to transform a Pokémon will appear during battle if you own that Pokémon's Key Item (Key Items randomly appear through /hunt)\n\n\nNote: the Key Stone cannot be sold once bought"
   },
   "admin": {
@@ -846,7 +855,7 @@
     "mark_next": "▸",
     "mark_locked": "🔒",
     "no_gyms": "There are no gyms in {region}. /travel to another region to earn badges.",
-    "gym": "🏟 <b>Gym Leader {leader}</b>\nType: {type}\nBadge: <b>{badge}</b>\nLevel cap: Lv. {cap} (higher level Pokémon won't obey)\nLegendary, Mythical and Ultra Beast Pokémon are not allowed.\nLeader prize: {reward} 💵\n\n{status}",
+    "gym": "🏟 <b>Gym Leader {leader}</b>\nType: {type}\nBadge: <b>{badge}</b>\nLevel cap: Lv. {cap} (higher level Pokémon won't obey)\nLegendary, Mythical and Ultra Beast Pokémon are not allowed.\nLeader prize: {reward} 💵 and a {crystal}\n\n{status}",
     "status_open": "Trainers beaten: {beaten}/{total}\nNext opponent: <b>{next}</b>",
     "status_earned": "✅ You already earned the <b>{badge}</b>.",
     "status_locked": "🔒 Beat gym {previous} first.",
@@ -858,7 +867,7 @@
     "no_gym": "That gym doesn't exist in this region.",
     "team_problems": "These Pokémon can't battle in this gym: {names}. Change your team with /myteam.",
     "trainer_beaten": "🏟 You beat {opponent}! Next up: <b>{next}</b>. Continue from /gyms.",
-    "badge_earned": "🏅 You defeated {leader} and earned the <b>{badge}</b>!"
+    "badge_earned": "🏅 You defeated {leader} and earned the <b>{badge}</b>! You also got a <b>{crystal}</b> for Z-Moves."
   },
   "song": {
     "unavailable": "The song is unavailable right now."

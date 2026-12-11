@@ -2,7 +2,7 @@ from html import escape
 from math import ceil
 
 from bot.data import catalog
-from bot.game import battle, creatures, experience, mom_gift, pokedex, pokedex_entries
+from bot.game import battle, creatures, experience, mom_gift, pokedex, pokedex_entries, zmoves
 from bot.game.catching import ITEM_DROPS, MASTER_BALL_DROP, MONEY_GIFT, TM_DROP, FleeDrop
 from bot.game.form_changes import FormOption
 from bot.game.inventory import stone_name
@@ -184,7 +184,7 @@ def event_lines(
     show_damage: bool = True,
     dealt_key: str = "battle.dealt",
 ) -> list[str]:
-    move = pokedex.display_name(event.move)
+    move = zmoves.display_name(event.move)
     if event.missed:
         return [text("battle.missed", attacker=attacker, move=move)]
     if event.dodged:
@@ -201,6 +201,10 @@ def event_lines(
     if show_damage:
         lines.append(text(dealt_key, damage=event.damage))
     return lines
+
+
+def player_name(state) -> str:
+    return escape(creatures.shown_name(state.player))
 
 
 def _side_name(state, side: str) -> str:

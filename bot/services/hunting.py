@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
-from bot.game import battle, catching, christmas, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, safari
+from bot.game import battle, catching, christmas, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, safari, zmoves
 from bot.game.display import DisplayChoice, choice_of
 from bot.game.teams import TEAM_SIZE
 from bot.services import battle_forms
@@ -55,6 +55,8 @@ class BattleState:
     mega_stones: list[str]
     event_reward_day: str | None
     key_stone: bool = False
+    z_ring: bool = False
+    z_crystals: list[str] = field(default_factory=list)
 
     @property
     def player(self) -> dict:
@@ -76,11 +78,21 @@ class BattleState:
         return self.encounter["player_hp"] > 0
 
     @property
+    def power_used(self) -> bool:
+        return bool(self.encounter.get("forms") or self.encounter.get("z_used"))
+
+    @property
     def form_options(self) -> list[form_changes.FormOption]:
-        if self.encounter.get("forms") or not self.can_go_back:
+        if self.power_used or not self.can_go_back:
             return []
         items = form_changes.usable_items(self.key_stone, self.mega_stones)
         return form_changes.options_for(self.player["dex_id"], items)
+
+    @property
+    def z_options(self) -> list[zmoves.ZOption]:
+        if not self.z_ring or self.power_used or not self.can_go_back:
+            return []
+        return zmoves.options_for(creatures.form_id(self.player), self.player["moves"], self.z_crystals)
 
 
 @dataclass
@@ -118,6 +130,7 @@ class ThrowOutcome:
     fled: bool = False
     drop: catching.FleeDrop | None = None
     money_limited: bool = False
+    held_crystal: str | None = None
 
     @property
     def player_fainted(self) -> bool:
@@ -165,6 +178,8 @@ def _state_of(trainer: dict) -> BattleState:
         mega_stones=trainer.get("mega_stones", []),
         event_reward_day=trainer.get("event_reward_day"),
         key_stone=trainer.get("key_stone", False),
+        z_ring=trainer.get("z_ring", False),
+        z_crystals=trainer.get("z_crystals", []),
     )
 
 
@@ -528,18 +543,26 @@ async def use_move(
     trainer_id: int,
     encounter_id: str,
     move_index: int,
+    z_move: bool = False,
 ) -> TurnOutcome | None:
     state = await current_state(stores, trainer_id, encounter_id)
     if state is None or not 0 <= move_index < len(state.player["moves"]) or not state.can_go_back:
         return None
 
     encounter = state.encounter
+    move = state.player["moves"][move_index]
+    if z_move:
+        option = next((option for option in state.z_options if option.slot == move_index), None)
+        if option is None or not await stores.trainers.use_z_power(trainer_id, encounter_id, encounter["turn"]):
+            return None
+        move = option.key
+        encounter["z_used"] = True
     result = battle.resolve_turn(
         state.player,
         encounter["wild"],
         encounter["player_hp"],
         encounter["wild_hp"],
-        state.player["moves"][move_index],
+        move,
     )
     won = result.wild_hp <= 0
     if won and encounter.get("expert_team"):
@@ -616,6 +639,7 @@ async def throw_ball(
     rewards = _end_of_battle_rewards(encounter, _participants(encounter), won=False) if lost or fled else []
     event_day, event_reward = event_payout(trainer_id, wild, caught, state.event_reward_day)
     held_stone = catching.roll_held_stone(wild["dex_id"], state.mega_stones) if caught else None
+    held_crystal = zmoves.roll_held_crystal(creatures.form_id(wild), state.z_crystals, state.z_ring) if caught else None
     paid = await stores.trainers.throw_ball(
         trainer_id,
         encounter_id,
@@ -630,6 +654,7 @@ async def throw_ball(
         event_day=event_day,
         event_reward=event_reward,
         held_stone=held_stone,
+        held_crystal=held_crystal,
         drop_field=drop.field if drop else None,
         drop_amount=drop.amount if drop else 0,
     )
@@ -655,4 +680,5 @@ async def throw_ball(
         fled,
         drop,
         money_limited,
+        held_crystal,
     )

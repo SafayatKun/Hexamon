@@ -1,7 +1,7 @@
 import random
 from dataclasses import dataclass, field
 
-from bot.game import creatures, pokedex
+from bot.game import creatures, pokedex, zmoves
 
 PLAYER = "player"
 WILD = "wild"
@@ -29,6 +29,10 @@ class TurnResult:
     events: list[MoveEvent] = field(default_factory=list)
 
 
+def move_data(move_name: str) -> dict:
+    return zmoves.move_data(move_name) if zmoves.is_z(move_name) else pokedex.move_data(move_name)
+
+
 def _hits(move: dict) -> int:
     lowest, highest = move.get("min_hits"), move.get("max_hits")
     if lowest and highest:
@@ -42,7 +46,7 @@ def _rolls_critical(move: dict) -> bool:
 
 
 def damage_of(attacker: dict, defender: dict, move_name: str) -> tuple[int, float, bool]:
-    move = pokedex.move_data(move_name)
+    move = move_data(move_name)
     effectiveness = pokedex.type_multiplier(move["type"], creatures.form_id(defender))
     if effectiveness == 0:
         return 0, 0.0, False
@@ -72,7 +76,7 @@ def _lands(move: dict) -> bool:
 def _turn_order(player: dict, wild: dict, player_move: str, wild_move: str) -> list[str]:
     def rank(pokemon: dict, move_name: str) -> tuple:
         speed = creatures.stats_of(pokemon)["speed"]
-        return pokedex.move_data(move_name)["priority"], speed, random.random()
+        return move_data(move_name)["priority"], speed, random.random()
 
     if rank(player, player_move) >= rank(wild, wild_move):
         return [PLAYER, WILD]
@@ -80,9 +84,9 @@ def _turn_order(player: dict, wild: dict, player_move: str, wild_move: str) -> l
 
 
 def attack(side: str, attacker: dict, defender: dict, defender_hp: int, move_name: str) -> MoveEvent:
-    if not _lands(pokedex.move_data(move_name)):
+    if not _lands(move_data(move_name)):
         return MoveEvent(side, move_name, True, 0, 1.0)
-    if random.randint(1, DODGE_ODDS) == 1:
+    if not zmoves.is_z(move_name) and random.randint(1, DODGE_ODDS) == 1:
         return MoveEvent(side, move_name, False, 0, 1.0, dodged=True)
     damage, effectiveness, critical = damage_of(attacker, defender, move_name)
     return MoveEvent(side, move_name, False, min(damage, defender_hp), effectiveness, critical)

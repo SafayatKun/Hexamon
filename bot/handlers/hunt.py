@@ -170,6 +170,7 @@ def _moves_markup(callback: CallbackQuery, callback_data: HuntAction, state):
         state.player["moves"],
         state.form_options,
         catchable=not state.encounter.get("expert"),
+        z_options=state.z_options,
     )
 
 
@@ -251,6 +252,8 @@ def _caught_parts(name: str, outcome) -> list[str]:
     parts = [text("hunt.caught", name=name)]
     if outcome.held_stone:
         parts.append(battle_view.held_stone_text(name, outcome.held_stone))
+    if outcome.held_crystal:
+        parts.append(text("battle.held_crystal", name=name, crystal=outcome.held_crystal))
     if outcome.event_reward:
         parts.append(text("hunt.event_reward", amount=outcome.event_reward))
     if outcome.money_limited:
@@ -576,17 +579,38 @@ async def move_pressed(
     callback_data: HuntAction,
     stores: Stores,
 ) -> None:
+    await _play_move(callback, callback_data, stores, z_move=False)
+
+
+@router.callback_query(HuntAction.filter(F.action == "zmove"))
+@_one_action_at_a_time
+async def z_move_pressed(
+    callback: CallbackQuery,
+    callback_data: HuntAction,
+    stores: Stores,
+) -> None:
+    await _play_move(callback, callback_data, stores, z_move=True)
+
+
+async def _play_move(callback: CallbackQuery, callback_data: HuntAction, stores: Stores, z_move: bool) -> None:
     outcome = await hunting.use_move(
         stores,
         callback.from_user.id,
         callback_data.encounter_id,
         int(callback_data.value),
+        z_move=z_move,
     )
     if outcome is None:
+        if z_move and await hunting.current_state(stores, callback.from_user.id, callback_data.encounter_id):
+            await callback.answer(text("battle.z_unavailable"), show_alert=True)
+            return
         await _battle_ended(callback, callback_data, stores)
         return
 
     await callback.answer()
+    if z_move:
+        name = battle_view.player_name(outcome.state)
+        await _show_attacking(callback.message, text("battle.z_power", name=name))
     for event in outcome.result.events[:-1]:
         await _show_attacking(callback.message, battle_view.attacking_text(outcome.state, event))
     await _finish_turn(callback, callback_data, outcome)

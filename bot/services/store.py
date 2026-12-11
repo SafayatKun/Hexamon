@@ -10,9 +10,6 @@ DONE = "done"
 BAD_FORMAT = "bad_format"
 NO_MONEY = "no_money"
 NOT_ENOUGH = "not_enough"
-KEY_STONE_OWNED = "key_stone_owned"
-KEY_STONE_SINGLE = "key_stone_single"
-KEY_STONE_NO_SELL = "key_stone_no_sell"
 KEY_ITEM_NOT_OWNED = "key_item_not_owned"
 KEY_ITEM_LOCKED = "key_item_locked"
 
@@ -30,14 +27,17 @@ async def available_tms(stores: Stores, trainer_id: int) -> list[int]:
     return rules.available_tms(trainer_id, trainer, datetime.now(timezone.utc).date())
 
 
-async def _buy_key_stone(stores: Stores, trainer_id: int, good: rules.Good, amount: int) -> Order:
+async def _buy_key_item(stores: Stores, trainer_id: int, good: rules.Good, amount: int) -> Order:
     if amount != 1:
-        return Order(KEY_STONE_SINGLE)
+        return Order(f"{good.key}_single")
+    trainer = await stores.trainers.get(trainer_id) or {}
+    if not rules.can_buy(good, trainer.get("exp_points", 0)):
+        return Order(f"{good.key}_locked")
     cost = rules.price_of(good.price_key)
-    if await stores.trainers.buy_key_stone(trainer_id, cost):
+    if await stores.trainers.buy_key_item(trainer_id, good.field, cost):
         return Order(DONE, good, amount, cost)
-    owned = await stores.trainers.has_key_stone(trainer_id)
-    return Order(KEY_STONE_OWNED if owned else NO_MONEY)
+    owned = await stores.trainers.has_key_item(trainer_id, good.field)
+    return Order(f"{good.key}_owned" if owned else NO_MONEY)
 
 
 async def buy(stores: Stores, trainer_id: int, args: str | None) -> Order:
@@ -45,8 +45,8 @@ async def buy(stores: Stores, trainer_id: int, args: str | None) -> Order:
     if order is None:
         return Order(BAD_FORMAT)
     good, amount = order
-    if good.key == rules.KEY_STONE:
-        return await _buy_key_stone(stores, trainer_id, good, amount)
+    if good.key in rules.KEY_PURCHASES:
+        return await _buy_key_item(stores, trainer_id, good, amount)
     cost = rules.price_of(good.price_key) * amount
     if not await stores.trainers.buy_goods(trainer_id, good.field, amount, cost):
         return Order(NO_MONEY)
@@ -72,8 +72,8 @@ async def sell(stores: Stores, trainer_id: int, args: str | None) -> Order:
     if order is None:
         return Order(BAD_FORMAT)
     good, amount = order
-    if good.key == rules.KEY_STONE:
-        return Order(KEY_STONE_NO_SELL)
+    if good.key in rules.KEY_PURCHASES:
+        return Order(f"{good.key}_no_sell")
     gain = rules.sell_price_of(good) * amount
     if not await stores.trainers.sell_goods(trainer_id, good.field, amount, gain):
         return Order(NOT_ENOUGH)
