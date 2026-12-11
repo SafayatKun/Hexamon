@@ -91,6 +91,9 @@ All player-facing text lives in `data/ui/texts.json`.
 Pokémon data and artwork come from [PokeAPI](https://pokeapi.co). The card font is [DejaVu](https://dejavu-fonts.github.io), see `assets/fonts/DEJAVU_LICENSE.txt`.
 
 Pokémon and all related names are trademarks of Nintendo, Game Freak and The Pokémon Company. This is a fan project and isn't affiliated with or endorsed by them.
+Developer
+
+Developed and maintained by "Safayat" (https://t.me/Safayatkun).
 
 ## License
 
