@@ -201,7 +201,8 @@ async def press_ready(stores: Stores, challenge: dict, trainer_id: int) -> Readi
             return Readiness(problem, await _undo_joining(stores, joining), fled)
         owner = await stores.trainers.get(joining[side]["id"])
         items = rules.form_items_of(joining["settings"], owner)
-        sides[side] = rules.battle_side([rules.team_entry(member) for member in team], items)
+        crystals = rules.z_crystals_of(joining["settings"], owner)
+        sides[side] = rules.battle_side([rules.team_entry(member) for member in team], items, crystals)
 
     current, speed_tie = rules.first_side(sides)
     started = await stores.challenges.start_battle(challenge_id, sides, current)
@@ -238,17 +239,25 @@ async def _grow_team(stores: Stores, challenge: dict, rewards: dict) -> tuple[di
     return grown or challenge, gains
 
 
-async def use_move(stores: Stores, challenge: dict, move_index: int) -> MoveOutcome | None:
+async def use_move(stores: Stores, challenge: dict, move_index: int, z_move: bool = False) -> MoveOutcome | None:
     side = challenge["current"]
     foe = rules.other(side)
     attacker, defender = rules.active(challenge[side]), rules.active(challenge[foe])
     moves = attacker["pokemon"]["moves"]
     if challenge["phase"] != rules.MOVE or not 0 <= move_index < len(moves):
         return None
+    move = moves[move_index]
+    if z_move:
+        option = next((option for option in rules.z_options(challenge[side]) if option.slot == move_index), None)
+        if option is None:
+            return None
+        move = option.key
 
-    event = battle.attack(side, attacker["pokemon"], defender["pokemon"], defender["hp"], moves[move_index])
+    event = battle.attack(side, attacker["pokemon"], defender["pokemon"], defender["hp"], move)
     defender["hp"] -= event.damage
     fields = {f"{foe}.team.{challenge[foe]['active']}.hp": defender["hp"], "current": foe}
+    if z_move:
+        fields[f"{side}.form_used"] = True
     fainted = defender["hp"] <= 0
     rewards = _faint_rewards(challenge, side, foe) if fainted else {}
     if fainted and rules.has_replacement(challenge[foe]):

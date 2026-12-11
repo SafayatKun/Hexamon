@@ -151,7 +151,9 @@ def _setting_choice(value: str) -> tuple[str, int] | None:
 
 def _moves_markup(challenge: dict) -> InlineKeyboardMarkup:
     side = challenge[challenge["current"]]
-    return challenge_battle_keyboard(str(challenge["_id"]), rules.active(side)["pokemon"]["moves"], rules.form_options(side))
+    return challenge_battle_keyboard(
+        str(challenge["_id"]), rules.active(side)["pokemon"]["moves"], rules.form_options(side), rules.z_options(side)
+    )
 
 
 def _switch_markup(challenge: dict) -> InlineKeyboardMarkup:
@@ -320,12 +322,16 @@ async def prompt_pressed(callback: CallbackQuery, callback_data: ChallengeAction
     await _show_prompt(callback, challenge)
 
 
-@router.callback_query(ChallengeAction.filter(F.action == "move"))
+@router.callback_query(ChallengeAction.filter(F.action.in_({"move", "zmove"})))
 async def move_pressed(callback: CallbackQuery, callback_data: ChallengeAction, stores: Stores) -> None:
     challenge = await _on_turn(callback, callback_data, stores)
     if challenge is None:
         return
-    outcome = await challenging.use_move(stores, challenge, int(callback_data.value))
+    z_move = callback_data.action == "zmove"
+    outcome = await challenging.use_move(stores, challenge, int(callback_data.value), z_move=z_move)
+    if outcome is None and z_move:
+        await callback.answer(text("battle.z_unavailable"), show_alert=True)
+        return
     if outcome is None:
         await _action_lost(callback, callback_data.challenge_id, stores)
         return

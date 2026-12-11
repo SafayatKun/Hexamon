@@ -770,6 +770,7 @@ def challenge_battle_keyboard(
     challenge_id: str,
     moves: list[str],
     form_options: list[FormOption] | None = None,
+    z_options: list[ZOption] | None = None,
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for index, name in enumerate(moves):
@@ -792,6 +793,15 @@ def challenge_battle_keyboard(
                 for option in form_options
             )
         )
+    z_buttons = [
+        InlineKeyboardButton(
+            text=text("battle.z_button", name=option.name),
+            callback_data=ChallengeAction(challenge_id=challenge_id, action="zmove", value=str(option.slot)).pack(),
+        )
+        for option in z_options or []
+    ]
+    for start in range(0, len(z_buttons), 2):
+        builder.row(*z_buttons[start:start + 2])
     builder.row(
         _challenge_button("challenge.balls_button", challenge_id, "balls"),
         _challenge_button("challenge.run_button", challenge_id, "run"),

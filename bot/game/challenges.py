@@ -2,7 +2,7 @@ import random
 from dataclasses import dataclass, field
 
 from bot.data import catalog
-from bot.game import creatures, encounters, form_changes, ivs
+from bot.game import creatures, encounters, form_changes, ivs, zmoves
 
 WAITING_SECONDS = 180
 TURN_SECONDS = 90
@@ -133,8 +133,28 @@ def team_entry(pokemon: dict) -> dict:
     }
 
 
-def battle_side(team: list[dict], form_items: list[str]) -> dict:
-    return {"team": team, "active": 0, "facing": [team[0]["id"]], "rewards": [], "form_items": form_items}
+def battle_side(team: list[dict], form_items: list[str], z_crystals: list[str] | None = None) -> dict:
+    return {
+        "team": team,
+        "active": 0,
+        "facing": [team[0]["id"]],
+        "rewards": [],
+        "form_items": form_items,
+        "z_crystals": z_crystals or [],
+    }
+
+
+def z_crystals_of(settings: dict, trainer: dict) -> list[str]:
+    if not settings[FORM_CHANGES] or not trainer.get("z_ring"):
+        return []
+    return trainer.get("z_crystals", [])
+
+
+def z_options(side: dict) -> list[zmoves.ZOption]:
+    if side.get("form_used"):
+        return []
+    pokemon = active(side)["pokemon"]
+    return zmoves.options_for(creatures.form_id(pokemon), pokemon["moves"], side.get("z_crystals", []))
 
 
 def form_items_of(settings: dict, trainer: dict) -> list[str]:
