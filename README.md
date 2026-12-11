@@ -83,7 +83,7 @@ Developer
 
 Developed and maintained by Safayat.
 
-""Contact Developer" (https://img.shields.io/badge/CONTACT%20DEVELOPER-TELEGRAM-0088CC?style=for-the-badge&logo=telegram&logoColor=white)" (https://t.me/Safayatkun)
+""Contact Developer" (https://img.shields.io/badge/Contact_Developer-Telegram-0088CC?style=for-the-badge&logo=telegram&logoColor=white)" (https://t.me/Safayatkun)
 
 Credits
 
