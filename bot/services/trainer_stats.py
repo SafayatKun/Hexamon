@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
+from bot.game import gyms
 from bot.game import trainer_stats as rules
 from bot.storage.stores import Stores
 
@@ -20,6 +21,9 @@ class TrainerStats:
     catch_rate: float
     seen: int
     obtained: int
+    region: str = ""
+    badges: list[int] = field(default_factory=list)
+    obedience: int = 0
 
 
 async def stats_of(stores: Stores, trainer_id: int) -> TrainerStats | None:
@@ -44,4 +48,7 @@ async def stats_of(stores: Stores, trainer_id: int) -> TrainerStats | None:
         catch_rate=rules.catch_rate(total_caught, balls_used),
         seen=rules.species_count(caught_dex | set(trainer["seen_dex"])),
         obtained=rules.species_count(caught_dex),
+        region=trainer["region"].lower(),
+        badges=gyms.earned_numbers(trainer.get("badges", []), trainer["region"].lower()),
+        obedience=gyms.obedience_cap(trainer.get("badges", []), trainer["region"].lower()),
     )

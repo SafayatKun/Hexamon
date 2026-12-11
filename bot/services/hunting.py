@@ -6,6 +6,7 @@ from bot.game.display import DisplayChoice, choice_of
 from bot.game.teams import TEAM_SIZE
 from bot.services import battle_forms
 from bot.services import christmas as christmas_events
+from bot.services import gyms as gym_battles
 from bot.services.settling import RewardGain, queued_rewards, settle_pending
 from bot.storage.pokemon import as_document, new_id
 from bot.storage.stores import Stores
@@ -20,6 +21,7 @@ SAFARI_REMOVED = "safari_removed"
 EV_TRAINING_READY = "ev_training_ready"
 EV_TRAINING_FINISHED = "ev_training_finished"
 EXPERT_READY = "expert_ready"
+GYM_RULES = "gym_rules"
 FOUND = "found"
 MOM_GIFT = "mom_gift"
 NO_BALL = "no_ball"
@@ -91,6 +93,7 @@ class TurnOutcome:
     next_state: BattleState | None = None
     money_limited: bool = False
     gift_box: bool = False
+    gym_result: str | None = None
 
     @property
     def wild_fainted(self) -> bool:
@@ -141,6 +144,7 @@ class FormOutcome:
 class ExpertStart:
     status: str
     state: BattleState | None = None
+    problems: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -326,7 +330,15 @@ async def begin_expert_battle(stores: Stores, trainer_id: int, encounter_id: str
     members = [found[member_id] for member_id in team_ids if member_id in found]
     if not members:
         return ExpertStart(EMPTY_TEAM)
-    rivals = christmas.santa_team(members) if encounter.get("santa") else expert_trainers.rival_team(members)
+    problems = gym_battles.battle_problems(encounter, members)
+    if problems:
+        return ExpertStart(GYM_RULES, problems=problems)
+    if encounter.get("gym"):
+        rivals = gym_battles.rivals_for(encounter)
+    elif encounter.get("santa"):
+        rivals = christmas.santa_team(members)
+    else:
+        rivals = expert_trainers.rival_team(members)
     started = await stores.trainers.begin_expert_battle(
         trainer_id,
         encounter_id,
@@ -467,6 +479,8 @@ async def switch_pokemon(
 
 
 def _win_reward(encounter: dict) -> int:
+    if encounter.get("gym"):
+        return gym_battles.win_reward(encounter)
     if encounter.get("santa"):
         return christmas.SANTA_WIN_REWARD
     if encounter.get("expert"):
@@ -549,7 +563,17 @@ async def use_move(
     encounter["player_hp"], encounter["wild_hp"] = result.player_hp, result.wild_hp
     gains = await settle_pending(stores, trainer_id) if rewards else []
     gift_box = won and encounter.get("santa", False) and await christmas_events.award_santa_win(stores, trainer_id)
-    return TurnOutcome(state, result, paid, lost, gains, money_limited=reward > 0 and paid == 0, gift_box=gift_box)
+    gym_result = await gym_battles.record_win(stores, trainer_id, encounter) if won else None
+    return TurnOutcome(
+        state,
+        result,
+        paid,
+        lost,
+        gains,
+        money_limited=reward > 0 and paid == 0,
+        gift_box=gift_box,
+        gym_result=gym_result,
+    )
 
 
 async def throw_ball(

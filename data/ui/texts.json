@@ -94,6 +94,12 @@
     "santa_sent_out": "Santa sent out <b>{name}</b>.",
     "santa_defeated": "Santa's whole team is down. Ho ho ho, well played!",
     "santa_won": "Your entire team has fainted. Santa wins this round.",
+    "gym_challenge": "🏟 <b>{trainer}</b> is ready for your challenge!",
+    "gym_left": "<b>{trainer}</b> got tired of waiting. Come back from /gyms when you're ready.",
+    "gym_fainted": "{trainer}'s {name} fainted.",
+    "gym_sent_out": "{trainer} sent out <b>{name}</b>.",
+    "gym_defeated": "You defeated all of {trainer}'s pokemon!",
+    "gym_won": "Your entire team has fainted. {trainer} wins this time, train up and try again from /gyms.",
     "encounter_inactive": "This encounter is no longer active.",
     "ev_yield_button": "EV Yield",
     "ev_yield": "EV Yield: {yields}",
@@ -137,6 +143,7 @@
     "wild_label": "Wild",
     "expert_label": "Expert trainer's",
     "santa_label": "Santa's",
+    "gym_label": "{trainer}'s",
     "screen": "{opponent} <b>{wild_name}</b> [{wild_types}]\nLv. {wild_level} • <code>HP</code> <b>{wild_hp}/{wild_max_hp}</b>\n<code>{wild_bar}</code>\n\nCurrent turn: <a href=\"tg://user?id={trainer_id}\">{trainer_name}</a>\n<b>{player_name}</b> [{player_types}]\nLv. {player_level} • <code>HP</code> <b>{player_hp}/{player_max_hp}</b>\n<code>{player_bar}</code>\n\n{moves}",
     "move": "<b>{name}</b> [{type}]\n<i>Power:</i> <code>{power}</code>, <i>Accuracy:</i> <code>{accuracy}</code>",
     "type_separator": " / ",
@@ -542,7 +549,7 @@
     "card_started": "Adventure started",
     "card_badges": "Badges",
     "more_button": "More Stats",
-    "more": "<b>Win/Loss ratio:</b> {ratio}\n<b>Total poke balls used:</b> {balls}\n<b>Total pokemon caught:</b> {caught}\n<b>Catch success rate:</b> {rate}%\n<b>Pokemon seen:</b> {seen} / {total}\n<b>Pokemon obtained ★:</b> {obtained} / {total}"
+    "more": "<b>Win/Loss ratio:</b> {ratio}\n<b>Total poke balls used:</b> {balls}\n<b>Total pokemon caught:</b> {caught}\n<b>Catch success rate:</b> {rate}%\n<b>Pokemon seen:</b> {seen} / {total}\n<b>Pokemon obtained ★:</b> {obtained} / {total}\n<b>Badges ({region}):</b> {badges} / 8\n<b>Max obedience level ({region}):</b> {obedience}"
   },
   "card": {
     "main": "Customize your card background template, text color, and avatar.\nWhat would you like to change?",
@@ -832,11 +839,32 @@
     "no_wish": "You have no Wish Gifts. They can come out of Snowballs.",
     "wish_done": "🌠 Your wish came true! <b>{name}</b> evolved into <b>{target}</b>."
   },
+  "gyms": {
+    "overview": "🏟 <b>{region} Gyms</b>\n\n{lines}\n\nBadges: {earned}/{total}\nObedience: Lv. {cap} (team Pokémon above this level won't battle in gyms)",
+    "line": "{mark} {number}. {leader} [{type}]",
+    "mark_earned": "✅",
+    "mark_next": "▸",
+    "mark_locked": "🔒",
+    "no_gyms": "There are no gyms in {region}. /travel to another region to earn badges.",
+    "gym": "🏟 <b>Gym Leader {leader}</b>\nType: {type}\nBadge: <b>{badge}</b>\nLevel cap: Lv. {cap} (higher level Pokémon won't obey)\nLegendary, Mythical and Ultra Beast Pokémon are not allowed.\nLeader prize: {reward} 💵\n\n{status}",
+    "status_open": "Trainers beaten: {beaten}/{total}\nNext opponent: <b>{next}</b>",
+    "status_earned": "✅ You already earned the <b>{badge}</b>.",
+    "status_locked": "🔒 Beat gym {previous} first.",
+    "battle_button": "Battle {opponent}",
+    "back_button": "Back",
+    "close_button": "Close",
+    "locked": "Beat the earlier gyms first.",
+    "already_earned": "You already have this badge.",
+    "no_gym": "That gym doesn't exist in this region.",
+    "team_problems": "These Pokémon can't battle in this gym: {names}. Change your team with /myteam.",
+    "trainer_beaten": "🏟 You beat {opponent}! Next up: <b>{next}</b>. Continue from /gyms.",
+    "badge_earned": "🏅 You defeated {leader} and earned the <b>{badge}</b>!"
+  },
   "song": {
     "unavailable": "The song is unavailable right now."
   },
   "commands": {
-    "list": "Catch Pokemon\n━━━━━━━━━━━━━━━━\n• /hunt - hunt for pokemon\n\nYour account info\n━━━━━━━━━━━━━━━━\n• /mystats - check your trainer stats\n• /myinventory - check your items\n• /mypokemon - show your pokemon\n• /myteam - show your active team\n• /pokedexall - view your pokedex entries\n\nReply to another user\n━━━━━━━━━━━━━━━━\n• /challenge - battle another user\n• /trade - trade a pokemon\n• /give - give Poke Dollars\n\nUse a pokemon name\n━━━━━━━━━━━━━━━━\n• /stats - check stats of a pokemon\n• /inspect - check IVs and EVs of a pokemon\n• /evolve - evolve a pokemon\n• /release - release a pokemon\n• /boost - give IV boosts\n• /vitamin - give vitamins\n• /berry - give berries\n• /candy - give rare candies\n• /nickname - give a new name\n• /pokedex - search pokemon in your pokedex\n\nOther\n━━━━━━━━━━━━━━━━\n• /pokestore - buy or sell items\n• /keyitem - info on Mega Stones\n• /travel - travel to different regions\n• /safari - hunt rare pokemon\n• /evtrain - train a specific EV stat\n• /event - play the daily event\n• /christmas - play the Christmas event\n• /use - open a Snowball\n• /wish - choose an evolution with a Wish Gift\n• /lottery - play the daily lottery\n• /referrals - invite friends and get rewards\n• /card - customize your trainer card\n• /setcolor - set a custom card text color\n• /open - show the quick hunt/close shortcuts\n• /commands - show this command list\n• /song - play the pokemon theme song\n\nSome commands show extra information when you click their buttons."
+    "list": "Catch Pokemon\n━━━━━━━━━━━━━━━━\n• /hunt - hunt for pokemon\n\nYour account info\n━━━━━━━━━━━━━━━━\n• /mystats - check your trainer stats\n• /myinventory - check your items\n• /mypokemon - show your pokemon\n• /myteam - show your active team\n• /pokedexall - view your pokedex entries\n\nReply to another user\n━━━━━━━━━━━━━━━━\n• /challenge - battle another user\n• /trade - trade a pokemon\n• /give - give Poke Dollars\n\nUse a pokemon name\n━━━━━━━━━━━━━━━━\n• /stats - check stats of a pokemon\n• /inspect - check IVs and EVs of a pokemon\n• /evolve - evolve a pokemon\n• /release - release a pokemon\n• /boost - give IV boosts\n• /vitamin - give vitamins\n• /berry - give berries\n• /candy - give rare candies\n• /nickname - give a new name\n• /pokedex - search pokemon in your pokedex\n\nOther\n━━━━━━━━━━━━━━━━\n• /pokestore - buy or sell items\n• /keyitem - info on Mega Stones\n• /travel - travel to different regions\n• /gyms - challenge gym leaders and earn badges\n• /safari - hunt rare pokemon\n• /evtrain - train a specific EV stat\n• /event - play the daily event\n• /christmas - play the Christmas event\n• /use - open a Snowball\n• /wish - choose an evolution with a Wish Gift\n• /lottery - play the daily lottery\n• /referrals - invite friends and get rewards\n• /card - customize your trainer card\n• /setcolor - set a custom card text color\n• /open - show the quick hunt/close shortcuts\n• /commands - show this command list\n• /song - play the pokemon theme song\n\nSome commands show extra information when you click their buttons."
   },
   "referrals": {
     "stats": "Total referrals: {count}\n\nSend the link below to new players and receive a bonus of {bonus} 💵 for every invited player that reaches {exp} trainer exp. points\n\nAlso:\nFor every {balls_every} invites, you will receive a mix of different poke balls, and a TM 📀\nFor every {stone_every} invites, you will receive a random mega stone\nFor every {master_every} invites, you will receive a master ball",
@@ -926,6 +954,5 @@
     "no_money": "You need {fee} 💵 to begin EV Training.",
     "in_safari": "You can't EV Train while inside the Safari Zone. Use /exit to leave first.",
     "in_training_short": "You can't enter the Safari Zone during EV Training. Use /exit to finish first."
-  },
-  "gyms": {}
+  }
 }

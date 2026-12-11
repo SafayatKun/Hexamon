@@ -20,6 +20,7 @@ FILES = {
     "natures": "battle/natures.json",
     "regions": "world/regions.json",
     "regional_dex": "world/regional_dex.json",
+    "gyms": "world/gyms.json",
     "safari_encounters": "world/safari_encounters.json",
     "starters": "world/starters.json",
     "legacy_technical_machines": "moves/legacy_technical_machines.json",

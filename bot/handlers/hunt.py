@@ -17,7 +17,7 @@ from bot.handlers.journey import JourneyRequired
 from bot.handlers.private import private_only
 from bot.services import evolving, hunting, reply_keyboard, safari, teams
 from bot.storage.stores import Stores
-from bot.ui import battle_view, team_view
+from bot.ui import battle_view, gyms_view, team_view
 from bot.ui.keyboards import (
     HuntAction,
     appeared_keyboard,
@@ -300,7 +300,7 @@ async def _finish_turn(callback: CallbackQuery, callback_data: HuntAction, outco
     last_event = outcome.result.events[-1]
     if outcome.next_state:
         next_state = outcome.next_state
-        sent_out = text(battle_view.expert_key(state.encounter, "sent_out"), name=battle_view.wild_name(next_state.encounter))
+        sent_out = battle_view.expert_text(state.encounter, "sent_out", name=battle_view.wild_name(next_state.encounter))
         ending = battle_view.expert_fainted_text(state.encounter, sent_out)
         action = f"{battle_view.finishing_text(state, last_event)}\n\n{ending}"
         await _show_turn_end(
@@ -313,7 +313,7 @@ async def _finish_turn(callback: CallbackQuery, callback_data: HuntAction, outco
     if outcome.wild_fainted:
         finishing = battle_view.finishing_text(state, last_event)
         if state.encounter.get("expert"):
-            ending = battle_view.expert_fainted_text(state.encounter, text(battle_view.expert_key(state.encounter, "defeated")))
+            ending = battle_view.expert_fainted_text(state.encounter, battle_view.expert_text(state.encounter, "defeated"))
         else:
             ending = text("hunt.wild_fainted", name=battle_view.wild_name(state.encounter))
         rewards = [text("hunt.reward", amount=outcome.reward)] if outcome.reward else []
@@ -321,6 +321,8 @@ async def _finish_turn(callback: CallbackQuery, callback_data: HuntAction, outco
             rewards.append(text("hunt.battle_limit"))
         if outcome.gift_box:
             rewards.append(text("christmas.gift_box_won"))
+        if outcome.gym_result:
+            rewards.append(gyms_view.result_text(state.encounter, outcome.gym_result))
         await _show_turn_end(callback.message, "\n\n".join([finishing, ending, *rewards]))
     elif outcome.player_fainted:
         body, markup = _fainted_ending(callback, callback_data, state, last_event, outcome.lost)
@@ -369,7 +371,7 @@ async def _show_found(message: Message, hunt: hunting.HuntResult) -> None:
 async def _show_expert(message: Message, stores: Stores, trainer_id: int, encounter: dict) -> None:
     encounter_id = encounter["id"]
     sent = await message.reply(
-        text(battle_view.expert_key(encounter, "challenge")),
+        battle_view.expert_text(encounter, "challenge"),
         reply_markup=expert_appeared_keyboard(trainer_id, encounter_id),
     )
     await _remember(stores, trainer_id, encounter_id, sent)
@@ -554,6 +556,9 @@ async def expert_battle_pressed(callback: CallbackQuery, callback_data: HuntActi
         return
     if start.status == hunting.EMPTY_TEAM:
         await callback.answer(text("hunt.empty_team"), show_alert=True)
+        return
+    if start.status == hunting.GYM_RULES:
+        await callback.answer(gyms_view.problems_text(start.problems), show_alert=True)
         return
 
     await callback.answer()

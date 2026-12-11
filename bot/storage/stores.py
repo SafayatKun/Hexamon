@@ -5,6 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from bot.storage.bans import BanStore
 from bot.storage.challenges import ChallengeStore
 from bot.storage.christmas import ChristmasStore
+from bot.storage.gyms import GymStore
 from bot.storage.lottery import LotteryStore
 from bot.storage.pokemon import PokemonStore
 from bot.storage.trades import TradeStore
@@ -20,6 +21,7 @@ class Stores:
     lottery: LotteryStore
     bans: BanStore
     christmas: ChristmasStore
+    gyms: GymStore
 
     @classmethod
     def of(cls, database: AsyncIOMotorDatabase) -> "Stores":
@@ -31,6 +33,7 @@ class Stores:
             lottery=LotteryStore(database),
             bans=BanStore(database),
             christmas=ChristmasStore(database),
+            gyms=GymStore(database),
         )
 
     async def ensure_indexes(self) -> None:

@@ -27,6 +27,9 @@ def _more_stats_text(stats: TrainerStats) -> str:
         seen=stats.seen,
         obtained=stats.obtained,
         total=NATIONAL_DEX_SIZE,
+        region=stats.region.title(),
+        badges=len(stats.badges),
+        obedience=stats.obedience,
     )
 
 

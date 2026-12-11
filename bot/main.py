@@ -23,6 +23,7 @@ from bot.handlers import (
     events,
     evolve,
     give,
+    gyms,
     guess,
     hunt,
     inventory,
@@ -94,6 +95,7 @@ async def run() -> None:
     dispatcher.include_router(guess.router)
     dispatcher.include_router(events.router)
     dispatcher.include_router(christmas.router)
+    dispatcher.include_router(gyms.router)
     dispatcher.include_router(song.router)
     dispatcher.include_router(commands.router)
     dispatcher.include_router(referrals.router)

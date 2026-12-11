@@ -18,6 +18,7 @@ vitamin - increase pokemon EV points
 berry - decrease pokemon EV points
 candy - increase pokemon level
 travel - travel to different regions
+gyms - challenge gym leaders and earn badges
 safari - hunt for rare pokemon
 enter - enter the safari zone
 exit - leave the safari zone

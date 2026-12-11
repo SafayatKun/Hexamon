@@ -4,6 +4,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
 
 from bot.data import catalog
+from bot.game import gyms
 from bot.game.card_styles import CHOICES, TEMPLATE, CardStyle
 from bot.services.trainer_stats import TrainerStats
 from bot.ui.texts import text
@@ -26,6 +27,16 @@ RANK_CENTER = 68
 ID_CENTER = 152
 TITLE_POSITION = (60, 48)
 BADGES_POSITION = (36, 548)
+BADGE_FIRST_CENTER = (266, 570)
+BADGE_STEP = 96
+BADGE_RADIUS = 27
+BADGE_OUTLINE = 4
+TYPE_COLORS = {
+    "normal": "#A8A77A", "fire": "#EE8130", "water": "#6390F0", "electric": "#F7D02C", "grass": "#7AC74C",
+    "ice": "#96D9D6", "fighting": "#C22E28", "poison": "#A33EA1", "ground": "#E2BF65", "flying": "#A98FF3",
+    "psychic": "#F95587", "bug": "#A6B91A", "rock": "#B6A136", "ghost": "#735797", "dragon": "#6F35FC",
+    "dark": "#705746", "steel": "#B7B7CE", "fairy": "#D685AD",
+}
 
 PORTRAIT_POSITION = (704, 184)
 PORTRAIT_PIXELS = 66
@@ -117,6 +128,19 @@ def template_grid() -> bytes:
     return output.getvalue()
 
 
+def _draw_badges(draw: ImageDraw.ImageDraw, stats: TrainerStats, empty_ink) -> None:
+    for gym in gyms.gyms_of(stats.region):
+        x = BADGE_FIRST_CENTER[0] + (gym.number - 1) * BADGE_STEP
+        y = BADGE_FIRST_CENTER[1]
+        box = (x - BADGE_RADIUS, y - BADGE_RADIUS, x + BADGE_RADIUS, y + BADGE_RADIUS)
+        if gym.number in stats.badges:
+            draw.ellipse(box, fill=TYPE_COLORS.get(gym.type, "#FFFFFF"), outline="#1A1A1A", width=BADGE_OUTLINE)
+            inner = BADGE_RADIUS // 3
+            draw.ellipse((x - inner, y - inner - 6, x + inner, y + inner - 6), fill="#FFFFFF")
+        else:
+            draw.ellipse(box, outline=empty_ink, width=BADGE_OUTLINE)
+
+
 def render(stats: TrainerStats, style: CardStyle) -> bytes:
     card = _template(style.template).copy()
     label_ink = catalog.load("card_templates")[style.template - 1]["label_ink"]
@@ -125,6 +149,7 @@ def render(stats: TrainerStats, style: CardStyle) -> bytes:
     card.alpha_composite(_portrait(str(style.avatar)), PORTRAIT_POSITION)
 
     draw = ImageDraw.Draw(card)
+    _draw_badges(draw, stats, label_ink)
     ink = style.text if isinstance(style.text, str) else catalog.load("card_text_colors")[style.text - 1]["hex"]
     mono = _font(MONO_FONT, ROW_SIZE)
     bold = _font(BOLD_FONT, RANK_SIZE)

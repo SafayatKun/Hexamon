@@ -98,3 +98,8 @@ def ready_branch(pokemon: dict, target: int) -> Evolution | None:
         return None
     level = _required_level(dex_id, target)
     return Evolution(target, level) if pokemon["level"] >= level else None
+
+
+def reached_at(dex_id: int) -> int:
+    """The lowest level a wild or trained Pokemon of this species normally has."""
+    return _reached_at(dex_id)
