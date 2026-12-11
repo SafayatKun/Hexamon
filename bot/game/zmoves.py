@@ -8,6 +8,7 @@ PREFIX = "z:"
 POWER_STEPS = ((55, 100), (65, 120), (75, 140), (85, 160), (95, 175), (100, 180), (110, 185), (125, 190), (130, 195))
 TOP_POWER = 200
 HELD_CRYSTAL_ODDS = 20
+CRYSTAL_SELL_PRICE = 2000
 
 TYPE_MOVES = {
     "normal": ("Normalium Z", "Breakneck Blitz"),
@@ -141,3 +142,12 @@ def roll_held_crystal(species_id: int, owned: list[str], has_ring: bool) -> str 
     if not missing or random.randint(1, HELD_CRYSTAL_ODDS) != 1:
         return None
     return random.choice(missing)
+
+
+def all_crystals() -> list[str]:
+    return [crystal for crystal, _ in TYPE_MOVES.values()] + [item.crystal for item in EXCLUSIVES]
+
+
+def crystal_named(words: str | None) -> str | None:
+    wanted = "".join((words or "").casefold().split()).replace("-", "")
+    return next((crystal for crystal in all_crystals() if crystal.casefold().replace(" ", "") == wanted), None)

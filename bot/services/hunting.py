@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
-from bot.game import battle, catching, christmas, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, safari, zmoves
+from bot.game import battle, catching, christmas, creatures, eggs, encounters, ev_training, events, experience, expert_trainers, form_changes, mom_gift, quota, safari, zmoves
 from bot.game.display import DisplayChoice, choice_of
 from bot.game.teams import TEAM_SIZE
 from bot.services import battle_forms
@@ -22,6 +22,7 @@ EV_TRAINING_READY = "ev_training_ready"
 EV_TRAINING_FINISHED = "ev_training_finished"
 EXPERT_READY = "expert_ready"
 GYM_RULES = "gym_rules"
+QUOTA_REACHED = "quota_reached"
 FOUND = "found"
 MOM_GIFT = "mom_gift"
 NO_BALL = "no_ball"
@@ -299,6 +300,10 @@ async def start_hunt(stores: Stores, trainer_id: int) -> HuntResult:
     await settle_pending(stores, trainer_id, trainer)
     if mom_gift.is_due(trainer) and await stores.trainers.claim_mom_gift(trainer_id, mom_gift.increases()):
         return HuntResult(MOM_GIFT)
+    if not trainer.get("encounter") and not await stores.trainers.count_hunt(
+        trainer_id, quota.day_key(quota.now()), quota.DAILY_HUNTS
+    ):
+        return HuntResult(QUOTA_REACHED)
     if trainer.get("safari"):
         return await _start_safari_hunt(stores, trainer)
     members = trainer["teams"][str(trainer["active_team"])]

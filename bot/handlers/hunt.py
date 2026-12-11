@@ -11,6 +11,7 @@ from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 
 from bot.game import creatures, encounters
+from bot.game import quota as quota_rules
 from bot.game import safari as safari_rules
 from bot.handlers.candy import offer_move
 from bot.handlers.journey import JourneyRequired
@@ -407,6 +408,9 @@ async def _do_hunt(message: Message, stores: Stores, trainer_id: int) -> None:
         return
     if hunt.status == hunting.EMPTY_TEAM:
         await message.reply(text("hunt.empty_team"))
+        return
+    if hunt.status == hunting.QUOTA_REACHED:
+        await message.reply(text("quota.reached", limit=f"{quota_rules.DAILY_HUNTS:,}"))
         return
     if hunt.status == hunting.IN_BATTLE:
         await message.reply(text("hunt.already_in_battle"))

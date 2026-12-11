@@ -627,6 +627,8 @@
     "no_key_items": "You don't have any Key Items to sell.",
     "key_item_not_owned": "You don't have this Key Item anymore.",
     "key_item_locked": "You can't sell Key Items during a battle or trade.",
+    "crystal_sold": "You sold your <b>{crystal}</b> for {price} 💵.",
+    "crystal_not_owned": "You don't have a {crystal}.",
     "key_item_previous": "◀️ Previous",
     "key_item_next": "Next ▶️",
     "confirm_button": "Confirm",
@@ -869,11 +871,37 @@
     "trainer_beaten": "🏟 You beat {opponent}! Next up: <b>{next}</b>. Continue from /gyms.",
     "badge_earned": "🏅 You defeated {leader} and earned the <b>{badge}</b>! You also got a <b>{crystal}</b> for Z-Moves."
   },
+  "guide": {
+    "text": "📘 <b>New trainer guide</b>\n\n1. /start and pick your first partner.\n2. /hunt to find wild Pokémon. Weaken them with your moves, then throw a ball to catch them.\n3. Build a team of up to 6 with /myteam. Your first team member leads every battle.\n4. Buy balls, candy and other items in /pokestore, and check them in /myinventory.\n5. Win battles to earn money and EXP. EXP raises your trainer rank (/mystats), and higher ranks let you /travel to new regions.\n6. Challenge gym leaders with /gyms to earn badges and Z-Crystals.\n7. Trade and battle other trainers by replying to them with /trade or /challenge.\n\nAll commands: /commands"
+  },
+  "quota": {
+    "status": "📊 <b>Daily hunts</b>\n\n{bar}\nUsed: {used} / {limit}\nLeft: {left}\n\nResets at 00:00 UTC (in {hours}h {minutes}m).",
+    "reached": "You've used all {limit} hunts for today. Your hunts reset at 00:00 UTC, check /quota for the time left."
+  },
+  "redeem": {
+    "done": "🎁 Code redeemed! You got {reward}.",
+    "money": "{amount} 💵",
+    "invalid": "Invalid redeem code.",
+    "used": "You've already redeemed this code.",
+    "bad_format": "Usage: /redeem &lt;code&gt;",
+    "created": "Code <code>{code}</code> created. Each trainer can redeem it once for {reward}.",
+    "deleted": "Code deleted.",
+    "admin_bad_format": "Usage: /addcode &lt;code&gt; &lt;item&gt; &lt;amount&gt; [uses]\nItems are the same as /buy, or money.\nExamples:\n/addcode XMAS money 5000\n/addcode SPEED ultra 10 50",
+    "admin_exists": "That code already exists. Delete it first with /delcode &lt;code&gt;."
+  },
+  "relearner": {
+    "choose": "🧠 Which move should <b>{name}</b> relearn?",
+    "none": "<b>{name}</b> has no moves to relearn right now.",
+    "forget": "<b>{name}</b> already knows 4 moves. Which one should it forget for <b>{move}</b>?",
+    "learned": "<b>{name}</b> learned <b>{move}</b>!",
+    "learned_over": "<b>{name}</b> forgot <b>{old}</b> and learned <b>{move}</b>!",
+    "stale": "This list is out of date. Use /relearner again."
+  },
   "song": {
     "unavailable": "The song is unavailable right now."
   },
   "commands": {
-    "list": "Catch Pokemon\n━━━━━━━━━━━━━━━━\n• /hunt - hunt for pokemon\n\nYour account info\n━━━━━━━━━━━━━━━━\n• /mystats - check your trainer stats\n• /myinventory - check your items\n• /mypokemon - show your pokemon\n• /myteam - show your active team\n• /pokedexall - view your pokedex entries\n\nReply to another user\n━━━━━━━━━━━━━━━━\n• /challenge - battle another user\n• /trade - trade a pokemon\n• /give - give Poke Dollars\n\nUse a pokemon name\n━━━━━━━━━━━━━━━━\n• /stats - check stats of a pokemon\n• /inspect - check IVs and EVs of a pokemon\n• /evolve - evolve a pokemon\n• /release - release a pokemon\n• /boost - give IV boosts\n• /vitamin - give vitamins\n• /berry - give berries\n• /candy - give rare candies\n• /nickname - give a new name\n• /pokedex - search pokemon in your pokedex\n\nOther\n━━━━━━━━━━━━━━━━\n• /pokestore - buy or sell items\n• /keyitem - info on Mega Stones\n• /travel - travel to different regions\n• /gyms - challenge gym leaders and earn badges\n• /safari - hunt rare pokemon\n• /evtrain - train a specific EV stat\n• /event - play the daily event\n• /christmas - play the Christmas event\n• /use - open a Snowball\n• /wish - choose an evolution with a Wish Gift\n• /lottery - play the daily lottery\n• /referrals - invite friends and get rewards\n• /card - customize your trainer card\n• /setcolor - set a custom card text color\n• /open - show the quick hunt/close shortcuts\n• /commands - show this command list\n• /song - play the pokemon theme song\n\nSome commands show extra information when you click their buttons."
+    "list": "Catch Pokemon\n━━━━━━━━━━━━━━━━\n• /hunt - hunt for pokemon\n\nYour account info\n━━━━━━━━━━━━━━━━\n• /mystats - check your trainer stats\n• /myinventory - check your items\n• /mypokemon - show your pokemon\n• /myteam - show your active team\n• /pokedexall - view your pokedex entries\n\nReply to another user\n━━━━━━━━━━━━━━━━\n• /challenge - battle another user\n• /trade - trade a pokemon\n• /give - give Poke Dollars\n\nUse a pokemon name\n━━━━━━━━━━━━━━━━\n• /stats - check stats of a pokemon\n• /inspect - check IVs and EVs of a pokemon\n• /evolve - evolve a pokemon\n• /release - release a pokemon\n• /boost - give IV boosts\n• /vitamin - give vitamins\n• /berry - give berries\n• /candy - give rare candies\n• /nickname - give a new name\n• /pokedex - search pokemon in your pokedex\n\nOther\n━━━━━━━━━━━━━━━━\n• /pokestore - buy or sell items\n• /keyitem - info on Mega Stones\n• /travel - travel to different regions\n• /gyms - challenge gym leaders and earn badges\n• /quota - see how many hunts you have left today\n• /relearner - relearn a move your Pokémon forgot\n• /redeem - redeem a gift code\n• /guide - short guide for new trainers\n• /safari - hunt rare pokemon\n• /evtrain - train a specific EV stat\n• /event - play the daily event\n• /christmas - play the Christmas event\n• /use - open a Snowball\n• /wish - choose an evolution with a Wish Gift\n• /lottery - play the daily lottery\n• /referrals - invite friends and get rewards\n• /card - customize your trainer card\n• /setcolor - set a custom card text color\n• /open - show the quick hunt/close shortcuts\n• /commands - show this command list\n• /song - play the pokemon theme song\n\nSome commands show extra information when you click their buttons."
   },
   "referrals": {
     "stats": "Total referrals: {count}\n\nSend the link below to new players and receive a bonus of {bonus} 💵 for every invited player that reaches {exp} trainer exp. points\n\nAlso:\nFor every {balls_every} invites, you will receive a mix of different poke balls, and a TM 📀\nFor every {stone_every} invites, you will receive a random mega stone\nFor every {master_every} invites, you will receive a master ball",

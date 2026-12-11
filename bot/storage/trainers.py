@@ -653,6 +653,13 @@ class TrainerStore:
         )
         return result.modified_count == 1
 
+    async def sell_crystal(self, trainer_id: int, crystal: str, price: int, idle_seconds: int) -> bool:
+        result = await self._trainers.update_one(
+            {"_id": trainer_id, "z_crystals": crystal, **_not_in_battle_or_trade(idle_seconds)},
+            {"$pull": {"z_crystals": crystal}, "$inc": {"money": price}},
+        )
+        return result.modified_count == 1
+
     async def buy_key_item(self, trainer_id: int, field: str, cost: int) -> bool:
         result = await self._trainers.update_one(
             {"_id": trainer_id, "money": {"$gte": cost}, field: {"$ne": True}},
@@ -1196,6 +1203,23 @@ class TrainerStore:
             projection={"_id": 1},
         )
         return trainer is not None
+
+    async def count_hunt(self, trainer_id: int, day: str, limit: int) -> bool:
+        """Adds one hunt to today's count, unless today's limit is already used up."""
+        result = await self._trainers.update_one(
+            {"_id": trainer_id, "$or": [{"hunt_day": {"$ne": day}}, {"hunts_today": {"$lt": limit}}]},
+            [
+                {
+                    "$set": {
+                        "hunts_today": {
+                            "$cond": [{"$eq": ["$hunt_day", day]}, {"$add": [{"$ifNull": ["$hunts_today", 0]}, 1]}, 1]
+                        },
+                        "hunt_day": day,
+                    }
+                }
+            ],
+        )
+        return result.modified_count == 1
 
     async def use_z_power(self, trainer_id: int, encounter_id: str, turn: int) -> bool:
         result = await self._trainers.update_one(

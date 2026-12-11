@@ -23,8 +23,8 @@ from bot.handlers import (
     events,
     evolve,
     give,
-    gyms,
     guess,
+    gyms,
     hunt,
     inventory,
     key_items,
@@ -37,7 +37,9 @@ from bot.handlers import (
     pokemon_list,
     pokemon_picker,
     private,
+    redeem,
     referrals,
+    relearner,
     release,
     safari,
     song,
@@ -96,6 +98,8 @@ async def run() -> None:
     dispatcher.include_router(events.router)
     dispatcher.include_router(christmas.router)
     dispatcher.include_router(gyms.router)
+    dispatcher.include_router(redeem.router)
+    dispatcher.include_router(relearner.router)
     dispatcher.include_router(song.router)
     dispatcher.include_router(commands.router)
     dispatcher.include_router(referrals.router)

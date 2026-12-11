@@ -19,6 +19,10 @@ berry - decrease pokemon EV points
 candy - increase pokemon level
 travel - travel to different regions
 gyms - challenge gym leaders and earn badges
+quota - see how many hunts you have left today
+relearner - relearn a move your pokemon forgot
+redeem - redeem a gift code
+guide - short guide for new trainers
 safari - hunt for rare pokemon
 enter - enter the safari zone
 exit - leave the safari zone

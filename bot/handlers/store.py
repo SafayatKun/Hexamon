@@ -4,6 +4,7 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import CallbackQuery, Message
 
 from bot.game import inventory as inventory_rules
+from bot.game import zmoves
 from bot.game import store as rules
 from bot.game.paging import clamp_page, page_count
 from bot.handlers.journey import JourneyRequired
@@ -88,6 +89,12 @@ async def _sell_key_item_command(message: Message, command: CommandObject, store
 
 @router.message(Command("sell"), F.from_user)
 async def sell_command(message: Message, command: CommandObject, stores: Stores) -> None:
+    crystal = zmoves.crystal_named(command.args)
+    if crystal:
+        status = await store.sell_crystal(stores, message.from_user.id, crystal)
+        key = "shop.crystal_sold" if status == store.DONE else f"shop.{status}"
+        await message.reply(text(key, crystal=crystal, price=zmoves.CRYSTAL_SELL_PRICE))
+        return
     if rules.parse_order(command.args) is None and await _sell_key_item_command(message, command, stores):
         return
     result = await store.sell(stores, message.from_user.id, command.args)
